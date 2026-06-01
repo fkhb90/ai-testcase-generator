@@ -20,16 +20,28 @@ export function parseSpec(text: string): unknown {
  * empty object rather than throwing, so a partially-resolvable spec still
  * produces useful output instead of failing outright.
  */
-function resolveRef(spec: any, node: any): any {
-    if (node && typeof node === 'object' && typeof node.$ref === 'string') {
-        const segments = node.$ref.replace(/^#\//, '').split('/');
+function createRefResolver(spec: any): (node: any) => any {
+    const cache = new Map<string, any>();
+
+    return (node: any): any => {
+        if (!node || typeof node !== 'object' || typeof node.$ref !== 'string') {
+            return node;
+        }
+
+        const ref = node.$ref;
+        const cached = cache.get(ref);
+        if (cached !== undefined) return cached;
+
+        const segments = ref.replace(/^#\//, '').split('/');
         let current: any = spec;
         for (const segment of segments) {
             current = current?.[segment];
         }
-        return current ?? {};
-    }
-    return node;
+
+        const resolved = current ?? {};
+        cache.set(ref, resolved);
+        return resolved;
+    };
 }
 
 /**
@@ -39,6 +51,7 @@ function resolveRef(spec: any, node: any): any {
  */
 export function extractOperations(spec: unknown): ApiOperation[] {
     const root = spec as any;
+    const resolveRef = createRefResolver(root);
     const paths = root?.paths ?? {};
     const operations: ApiOperation[] = [];
 
@@ -52,7 +65,7 @@ export function extractOperations(spec: unknown): ApiOperation[] {
 
             const opParams: any[] = Array.isArray(op.parameters) ? op.parameters : [];
             const parameters: ApiParam[] = [...sharedParams, ...opParams]
-                .map((p) => resolveRef(root, p))
+                .map((p) => resolveRef(p))
                 .filter((p) => p && p.name && p.in)
                 .map((p) => ({
                     name: String(p.name),
@@ -62,7 +75,7 @@ export function extractOperations(spec: unknown): ApiOperation[] {
                     type: p.schema?.type ?? 'string',
                 }));
 
-            const requestBody = resolveRef(root, op.requestBody);
+            const requestBody = resolveRef(op.requestBody);
             const statuses = Object.keys(op.responses ?? {});
 
             operations.push({
