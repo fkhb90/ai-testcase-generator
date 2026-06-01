@@ -1,0 +1,55 @@
+{
+  "name": "ai-testcase-generator",
+  "version": "0.1.0",
+  "description": "Generate Playwright or Vitest API test skeletons from an OpenAPI spec — offline, template-driven, no API key required.",
+  "bin": {
+    "atg": "dist/cli.js"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsx src/cli.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "openapi",
+    "swagger",
+    "testing",
+    "test-generation",
+    "playwright",
+    "vitest",
+    "api-testing",
+    "qa",
+    "cli",
+    "codegen"
+  ],
+  "license": "MIT",
+  "author": "fkhb90",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/fkhb90/ai-testcase-generator.git"
+  },
+  "bugs": {
+    "url": "https://github.com/fkhb90/ai-testcase-generator/issues"
+  },
+  "homepage": "https://github.com/fkhb90/ai-testcase-generator#readme",
+  "dependencies": {
+    "yaml": "^2.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "tsx": "^4.7.0",
+    "typescript": "^5.4.0",
+    "vitest": "^1.4.0"
+  }
+}
